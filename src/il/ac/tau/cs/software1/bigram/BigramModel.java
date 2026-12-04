@@ -1,7 +1,9 @@
 package il.ac.tau.cs.software1.bigram;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Locale;
+import java.util.Objects;
 
 public class BigramModel {
     public static final int MAX_VOCABULARY_SIZE = 14500;
@@ -78,9 +80,35 @@ public class BigramModel {
      * @post: mVocabulary = prev(mVocabulary)
      * @post: mBigramCounts = prev(mBigramCounts)
      */
+    public String[] removeNulls(String[] arr) {
+    return Arrays.stream(arr)
+                 .filter(Objects::nonNull)
+                 .toArray(String[]::new);
+    }
+
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        // TODO: implement
-        return null;
+        String str=fileName;
+        String[] tokens=str.split("//S+");
+        for (int i=0;i<tokens.length-1 ; i++){
+        tokens[i]=normalizeWord(tokens[i]);}
+        for (int i=0;i<tokens.length-1 ; i++){
+            for (int j=i+1 ; j<tokens.length ; j++){
+                if (tokens[i]!=null && tokens[i]==tokens[j]){
+                    tokens[j]=null;
+                }
+            }
+        }
+        tokens=removeNulls(tokens);
+        if (tokens.length<=MAX_VOCABULARY_SIZE){
+            return tokens;}
+        else {
+            String[] ans=new String[MAX_VOCABULARY_SIZE];
+            for (int i=0; i<ans.length; i++){
+                ans[i]=tokens[i];
+            }
+        }
+        return ans;
+
     }
 
     /*
