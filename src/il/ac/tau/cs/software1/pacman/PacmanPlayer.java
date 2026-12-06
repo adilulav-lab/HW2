@@ -2,23 +2,26 @@ package il.ac.tau.cs.software1.pacman;
 
 import il.ac.tau.cs.software1.core.*;
 import il.ac.tau.cs.software1.inventory.Collectible;
+import il.ac.tau.cs.software1.inventory.Inventory;
 import il.ac.tau.cs.software1.inventory.InventoryComponent;
+import il.ac.tau.cs.software1.inventory.NaiveInventory;
 import il.ac.tau.cs.software1.components.ImageComponent;
 import il.ac.tau.cs.software1.math.Vector2;
 
 public class PacmanPlayer extends PacmanGameObject {
 		
 	protected int score = 0;
+	private InventoryComponent inventoryComponent = new InventoryComponent();
 	
 	// TODO (Question 9): add a private field of type InventoryComponent, and initialize it
 	
 	public PacmanPlayer(PacmanGridComponent initialPosition) {
 		super(initialPosition);
-		imageComponent = new ImageComponent("player");
-//		transformComponent.scale.multiply(2.f);
+        imageComponent = new ImageComponent("player");
+        transformComponent.scale.multiply(2.f);
 	}
 
-	@Override
+	@Overrides
 	public void update() {		
 		gridComponent.x += (int)velocityComponent.velocity.x;
 		gridComponent.y += (int)velocityComponent.velocity.y;
@@ -34,37 +37,39 @@ public class PacmanPlayer extends PacmanGameObject {
 		// No matter what, stop moving in a penetrating direction
 		// After making a step and entering into collision, return one step back - and stop moving		
 		if (other instanceof PacmanObstacle) {
-			velocityComponent.velocity.x *= -1.f;
-			velocityComponent.velocity.y *= -1.f;
-			this.update();
-			velocityComponent.velocity = new Vector2();
-		}
-		
-		else if (other instanceof PacmanBonus) {
-			PacmanBonus bonus = (PacmanBonus) other;
-			
-			// TODO (Question 9): replace the two lines below.
-			// Instead of eating (destroying) the bonus, the player should stash it in the inventory,
-			// but only if it is not too heavy to carry. See the assignment for the exact rules.
-			addScore(bonus.bonusScore);
-			other.destroy();
-			
-			// Hint: every PacmanBonus is also a Collectible
-			Collectible collectible = (Collectible) other;
-		}
+            velocityComponent.velocity.x *= -1.f;
+            velocityComponent.velocity.y *= -1.f;
+            this.update();
+            velocityComponent.velocity = new Vector2();
+        } else if (other instanceof PacmanBonus) {
+            PacmanBonus bonus = (PacmanBonus) other;
+            Collectible collectible = (Collectible) other;
+            Inventory inv = inventoryComponent.getInventory();
+            if (inv == null) {
+                inv = new NaiveInventory();
+            }
+            if (inv.getTotalWeight() + collectible.getWeight() <= inventoryComponent.getMaxWeight()) {
+                inv.collect(collectible);
+                addScore(bonus.bonusScore);
+                if (other.transformComponent != null && other.transformComponent.position != null) {
+                    Vector2 pos = inventoryComponent.getInventoryPosition();
+                    other.transformComponent.position.x = pos.x;
+                    other.transformComponent.position.y = pos.y;
+                }
+            }
+        }
 	}
 	
 	public InventoryComponent getInventoryComponent() {
-		// TODO (Question 9): return the InventoryComponent field
-		return null;
-	}
-	
-	public void addScore(int bonus) {
-		score += bonus;
-		System.out.println("Score: " + String.valueOf(score));
-	}
-	
-	public int getScore() {
-		return score;
-	}
+			return inventoryComponent;
+		}
+
+		public void addScore(int bonus) {
+			score += bonus;
+			System.out.println("Score: " + String.valueOf(score));
+		}
+
+		public int getScore() {
+			return score;
+		}
 }
