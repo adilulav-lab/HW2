@@ -286,7 +286,7 @@ public class BigramModel {
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Queries on the model - already implemented for you.
+    // Queries on the model - already implemented for you.S
     // They start working once Questions 1 - 2 are done.
     ///////////////////////////////////////////////////////////////////////////
 
